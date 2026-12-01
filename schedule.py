@@ -63,3 +63,40 @@ class Schedule:
         except FileNotFoundError:
             print(f"Error: File '{path}' not found.")
             return False
+    def get_section(self, subject, catalog, section):
+        key = (
+            subject.strip().upper(),
+            catalog.strip(),
+            section.strip().upper()
+        )
+
+        return self._entries.get(key)
+    def search(self, subject="", catalog="", section="", instructor=""):
+        subject = subject.strip().upper()
+        catalog = catalog.strip()
+        section = section.strip().upper()
+        instructor = instructor.strip().casefold()
+
+        if not any((subject, catalog, section, instructor)):
+            raise ValueError("Enter at least one search criterion.")
+
+        results = []
+
+        for key, item in self._entries.items():
+            surname = item.instructor.split(",")[0].strip().casefold()
+
+            if subject and key[0] != subject:
+                continue
+
+            if catalog and key[1] != catalog:
+                continue
+
+            if section and key[2] != section:
+                continue
+
+            if instructor and surname != instructor:
+                continue
+
+            results.append(item)
+
+        return sorted(results, key=lambda item: item.get_key())
